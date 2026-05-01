@@ -1,0 +1,193 @@
+void handleRoot() {
+  String html = R"rawliteral(
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ SECURITY PROTOCOL ⚡</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Orbitron', monospace;
+  background: radial-gradient(circle at center, #0a0e27, #020412);
+  color: #00f7ff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background grid effect */
+body::before {
+  content: "";
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,255,255,0.05) 2px,
+    rgba(0,255,255,0.05) 4px
+  );
+  animation: scan 6s linear infinite;
+  z-index: 0;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(40px); }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2.5rem;
+  color: #00f7ff;
+  text-shadow: 0 0 10px #00f7ff, 0 0 30px #00f7ff;
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: rgba(0, 20, 40, 0.8);
+  border: 2px solid #00f7ff;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0,247,255,0.2);
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(0,247,255,0.5);
+}
+
+.value {
+  font-size: 2rem;
+  margin-top: 10px;
+}
+
+.alert {
+  border-color: red;
+  box-shadow: 0 0 20px red;
+}
+
+.alert-panel {
+  margin: 20px 0;
+  padding: 15px;
+  border: 2px solid red;
+  display: none;
+  text-align: center;
+  color: red;
+}
+
+.alert-panel.active {
+  display: block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>⚡ SECURITY PROTOCOL ACTIVE ⚡</h1>
+
+<div id="alertPanel" class="alert-panel">
+  <div id="alertMessage"></div>
+</div>
+
+<div class="grid">
+
+<div class="card" id="tempCard">
+  <h3>🌡️ Temperature</h3>
+  <div class="value" id="temperature">--</div>
+</div>
+
+<div class="card" id="humidityCard">
+  <h3>💧 Humidity</h3>
+  <div class="value" id="humidity">--</div>
+</div>
+
+<div class="card" id="motionCard">
+  <h3>👁️ Motion</h3>
+  <div class="value" id="motion">--</div>
+</div>
+
+<div class="card" id="soundCard">
+  <h3>🔊 Sound</h3>
+  <div class="value" id="sound">--</div>
+</div>
+
+<div class="card" id="gasCard">
+  <h3>☠️ Gas</h3>
+  <div class="value" id="gas">--</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function fetchData() {
+  fetch('/data')
+  .then(r => r.json())
+  .then(d => {
+
+    temperature.innerText = d.temperature + "°C";
+    humidity.innerText = d.humidity + "%";
+    motion.innerText = d.motion ? "DETECTED" : "CLEAR";
+    sound.innerText = d.sound;
+    gas.innerText = d.gas;
+
+    tempCard.classList.toggle("alert", d.tempAlert);
+    humidityCard.classList.toggle("alert", d.humidityAlert);
+    motionCard.classList.toggle("alert", d.motionAlert);
+    soundCard.classList.toggle("alert", d.soundAlert);
+    gasCard.classList.toggle("alert", d.gasAlert);
+
+    let alerts = [];
+
+    if (d.tempAlert) alerts.push("🔥 HIGH TEMP");
+    if (d.humidityAlert) alerts.push("💧 LOW HUMIDITY");
+    if (d.motionAlert) alerts.push("👁️ MOTION");
+    if (d.soundAlert) alerts.push("🔊 SOUND ALERT");
+    if (d.gasAlert) alerts.push("☠️ GAS LEAK");
+
+    if (alerts.length > 0) {
+      alertPanel.classList.add("active");
+      alertMessage.innerHTML = alerts.join("<br>");
+    } else {
+      alertPanel.classList.remove("active");
+    }
+
+  });
+}
+
+setInterval(fetchData, 500);
+fetchData();
+</script>
+
+</body>
+</html>
+)rawliteral";
+
+  server.send(200, "text/html", html);
+}
